@@ -18,4 +18,7 @@ pub use protocol::{ServerMessage, PROTOCOL_VERSION};
 #[cfg(feature = "word-ws")]
 pub use ws_server::{NotifyHandle, NotifyServer, DEFAULT_WS_PORT};
 
-// libreoffice (LoRefresher) module lands in a later milestone.
+#[cfg(feature = "libreoffice")]
+mod lo_uno;
+#[cfg(feature = "libreoffice")]
+pub use lo_uno::{ListenerStatus, LoRefresher, DEFAULT_UNO_PORT};
