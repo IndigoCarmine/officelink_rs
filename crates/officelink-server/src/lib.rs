@@ -9,5 +9,13 @@ mod http_server;
 #[cfg(feature = "http")]
 pub use http_server::LinkServer;
 
-// word-ws (NotifyServer) and libreoffice (LoRefresher) modules land in the
-// next milestones.
+#[cfg(feature = "word-ws")]
+mod protocol;
+#[cfg(feature = "word-ws")]
+mod ws_server;
+#[cfg(feature = "word-ws")]
+pub use protocol::{ServerMessage, PROTOCOL_VERSION};
+#[cfg(feature = "word-ws")]
+pub use ws_server::{NotifyHandle, NotifyServer, DEFAULT_WS_PORT};
+
+// libreoffice (LoRefresher) module lands in a later milestone.
