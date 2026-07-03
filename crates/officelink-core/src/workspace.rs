@@ -251,6 +251,39 @@ impl Workspace {
             .collect()
     }
 
+    /// Generates all markup flavors (RTF / HTML / raw field code) for an
+    /// object. Pure string work apart from reading the PNG for the RTF
+    /// preview when `opts.embed_preview` is on.
+    pub fn markup(
+        &self,
+        id: &ObjectId,
+        opts: &crate::MarkupOptions,
+    ) -> Result<crate::LinkMarkup, Error> {
+        let info = self
+            .info(id)
+            .ok_or_else(|| Error::NotFound(id.to_string()))?;
+        let png = if opts.embed_preview {
+            std::fs::read(self.render_path(id))?
+        } else {
+            Vec::new()
+        };
+        let image_url = self.image_url(id);
+        let edit_url = self.edit_url(id);
+        Ok(crate::markup::build(
+            &crate::markup::MarkupInput {
+                id,
+                label: info.label.as_deref(),
+                image_url: &image_url,
+                edit_url: edit_url.as_deref(),
+                width_px: info.width_px,
+                height_px: info.height_px,
+                dpi: info.dpi,
+                png: &png,
+            },
+            opts,
+        ))
+    }
+
     fn save(&self) -> Result<(), Error> {
         let reg = RegistryFile {
             version: REGISTRY_VERSION,

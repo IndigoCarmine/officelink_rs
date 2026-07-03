@@ -1,0 +1,5 @@
+---
+source: crates/officelink-core/src/markup/mod.rs
+expression: m.field_code
+---
+INCLUDEPICTURE "http://127.0.0.1:17817/o/obj1.png" \* MERGEFORMAT

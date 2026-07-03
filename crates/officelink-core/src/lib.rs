@@ -12,12 +12,15 @@
 
 mod atomic;
 mod error;
+mod escape;
 mod id;
+mod markup;
 mod png_meta;
 mod workspace;
 
 pub use atomic::write_atomic;
 pub use error::Error;
 pub use id::ObjectId;
+pub use markup::{ClipboardFlavors, DisplaySize, LinkMarkup, MarkupOptions};
 pub use png_meta::{png_size, PngSize};
 pub use workspace::{LinkConfig, ObjectInfo, RegisterOptions, Workspace, DEFAULT_HTTP_PORT};

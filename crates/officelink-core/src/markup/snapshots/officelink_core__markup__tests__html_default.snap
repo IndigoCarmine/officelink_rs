@@ -1,0 +1,5 @@
+---
+source: crates/officelink-core/src/markup/mod.rs
+expression: m.html
+---
+<a href="labtool://edit/obj1"><img src="http://127.0.0.1:17817/o/obj1.png" alt="OFFICELINK:obj1 グラフ 1" width="192" height="96"></a>

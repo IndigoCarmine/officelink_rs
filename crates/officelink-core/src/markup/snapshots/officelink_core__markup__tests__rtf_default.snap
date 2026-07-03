@@ -1,0 +1,8 @@
+---
+source: crates/officelink-core/src/markup/mod.rs
+expression: m.rtf
+---
+{\rtf1\ansi\deff0
+{\field{\*\fldinst{ HYPERLINK "labtool://edit/obj1" }}{\fldrslt{{\field{\*\fldinst{ INCLUDEPICTURE "http://127.0.0.1:17817/o/obj1.png" \\d \\* MERGEFORMAT }}{\fldrslt{{\pict{\*\picprop{\sp{\sn wzDescription}{\sv OFFICELINK:obj1 \u12464?\u12521?\u12501? 1}}}\pngblip\picw5080\pich2540\picwgoal2880\pichgoal1440
+89504e470d0a1a0a0000000d49484452000000c000000060080600000000000000}}}}}}}
+}
