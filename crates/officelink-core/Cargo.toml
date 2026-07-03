@@ -1,0 +1,28 @@
+[package]
+name = "officelink-core"
+description = "Core primitives for OLE-like linked objects in Word/LibreOffice: object registry, atomic PNG renders, link markup generation, clipboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["clipboard", "url-scheme"]
+clipboard = ["dep:clipboard-rs"]
+url-scheme = ["dep:winreg"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+dirs = "6"
+clipboard-rs = { version = "0.3", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+winreg = { version = "0.55", optional = true }
+
+[dev-dependencies]
+insta = "1"
+tempfile = "3"

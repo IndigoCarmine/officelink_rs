@@ -1,0 +1,16 @@
+[package]
+name = "officelink-demo"
+description = "End-to-end demo app for officelink: renders a PNG, serves it, copies link markup, pushes updates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "officelink-demo"
+path = "src/main.rs"
+
+[dependencies]
+officelink-core = { path = "../officelink-core" }
+officelink-server = { path = "../officelink-server" }

@@ -1,0 +1,25 @@
+[package]
+name = "officelink-server"
+description = "Resident services for officelink: local HTTP image serving, WebSocket update push (Word add-in), LibreOffice UNO link refresh"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["http", "word-ws", "libreoffice"]
+http = ["dep:tiny_http"]
+word-ws = ["dep:tungstenite", "dep:base64"]
+libreoffice = []
+
+[dependencies]
+officelink-core = { path = "../officelink-core", default-features = false }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tiny_http = { version = "0.12", optional = true }
+tungstenite = { version = "0.29", optional = true }
+base64 = { version = "0.22", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
