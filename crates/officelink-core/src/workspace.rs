@@ -43,20 +43,26 @@ impl Default for LinkConfig {
 
 impl LinkConfig {
     fn validate(&self) -> Result<(), Error> {
-        if let Some(s) = &self.scheme {
-            let mut bytes = s.bytes();
-            let head_ok = bytes.next().is_some_and(|b| b.is_ascii_lowercase());
-            let tail_ok = bytes.all(|b| {
-                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'+' || b == b'-' || b == b'.'
-            });
-            if !head_ok || !tail_ok {
-                return Err(Error::InvalidConfig(format!(
-                    "invalid URL scheme {s:?} (expected lowercase [a-z][a-z0-9+.-]*)"
-                )));
-            }
+        match &self.scheme {
+            Some(s) => validate_scheme(s),
+            None => Ok(()),
         }
-        Ok(())
     }
+}
+
+/// Validates a custom URL scheme name (`[a-z][a-z0-9+.-]*`, RFC 3986).
+pub(crate) fn validate_scheme(s: &str) -> Result<(), Error> {
+    let mut bytes = s.bytes();
+    let head_ok = bytes.next().is_some_and(|b| b.is_ascii_lowercase());
+    let tail_ok = bytes.all(|b| {
+        b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'+' || b == b'-' || b == b'.'
+    });
+    if !head_ok || !tail_ok {
+        return Err(Error::InvalidConfig(format!(
+            "invalid URL scheme {s:?} (expected lowercase [a-z][a-z0-9+.-]*)"
+        )));
+    }
+    Ok(())
 }
 
 /// Options for [`Workspace::register`].
@@ -282,6 +288,18 @@ impl Workspace {
             },
             opts,
         ))
+    }
+
+    /// Generates markup and places it on the OS clipboard (RTF and/or HTML
+    /// per `opts.flavors`); the user then just pastes into Word/LibreOffice.
+    #[cfg(feature = "clipboard")]
+    pub fn copy_to_clipboard(
+        &self,
+        id: &ObjectId,
+        opts: &crate::MarkupOptions,
+    ) -> Result<(), Error> {
+        let markup = self.markup(id, opts)?;
+        crate::clipboard::copy(&markup, opts.flavors)
     }
 
     fn save(&self) -> Result<(), Error> {
