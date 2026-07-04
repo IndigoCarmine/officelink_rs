@@ -9,7 +9,7 @@ use std::io::BufRead;
 use std::path::PathBuf;
 
 use officelink_core::{LinkConfig, MarkupOptions, ObjectId, RegisterOptions, Workspace};
-use officelink_server::{LinkServer, LoRefresher, NotifyServer};
+use officelink_server::{LinkServer, LoRefresher, NotifyServer, TlsConfig};
 
 const SCHEME: &str = "officelinkdemo";
 const OBJECT_ID: &str = "demo1";
@@ -64,7 +64,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     )?;
 
     let http = LinkServer::start(&ws, None)?;
-    let notify = NotifyServer::start(None)?;
+    let (notify, ws_origin) = start_notify()?;
     let lo = LoRefresher::default();
 
     println!("workspace: {}", root.display());
@@ -74,7 +74,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         http.local_port()
     );
     println!("edit URL:  {}", ws.edit_url(&id).unwrap());
-    println!("WebSocket: ws://127.0.0.1:{}", notify.local_port());
+    println!("WebSocket: {ws_origin}:{}", notify.local_port());
     println!();
 
     match ws.copy_to_clipboard(&id, &MarkupOptions::default()) {
@@ -108,6 +108,29 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         println!("(no push channel? press F9 in Word / Edit-Links-Update in LO)");
     }
     Ok(())
+}
+
+/// Starts the push channel over `wss://` when the office-addin-dev-certs cert
+/// is installed (required on macOS), falling back to plain `ws://` otherwise.
+/// Returns the origin the add-in should connect to.
+fn start_notify() -> Result<(NotifyServer, &'static str), Box<dyn std::error::Error>> {
+    if let Some((cert, key)) = dev_cert_pem() {
+        let tls = TlsConfig::from_pem(cert, key);
+        // wss must be reached via a hostname the dev cert is valid for.
+        return Ok((NotifyServer::start_tls(None, &tls)?, "wss://localhost"));
+    }
+    Ok((NotifyServer::start(None)?, "ws://127.0.0.1"))
+}
+
+/// Reads the office-addin-dev-certs cert+key if present. The browser already
+/// trusts them (they also serve the taskpane), which is what lets the https
+/// taskpane open a wss:// socket back to us.
+fn dev_cert_pem() -> Option<(Vec<u8>, Vec<u8>)> {
+    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
+    let dir = PathBuf::from(home).join(".office-addin-dev-certs");
+    let cert = std::fs::read(dir.join("localhost.crt")).ok()?;
+    let key = std::fs::read(dir.join("localhost.key")).ok()?;
+    Some((cert, key))
 }
 
 fn arg_value(args: &[String], flag: &str) -> Option<String> {

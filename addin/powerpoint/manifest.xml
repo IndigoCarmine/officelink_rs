@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="TaskPaneApp">
+  <!-- Generate your own GUID when forking this add-in. -->
+  <Id>b3be0206-781b-430f-b835-67aad62e3a7d</Id>
+  <Version>0.1.0</Version>
+  <ProviderName>officelink</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="OfficeLink Live Update"/>
+  <Description DefaultValue="Receives update pushes from an officelink app over a local WebSocket and refreshes the matching linked shapes in the presentation."/>
+  <SupportUrl DefaultValue="https://github.com/IndigoCarmine/officelink_rs"/>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.5">
+      <!-- Slides/shapes traversal + altTextDescription. ShapeFill.setImage
+           (the actual swap) needs 1.8; that is checked at runtime so the pane
+           still loads and reports clearly on older builds. -->
+      <Set Name="PowerPointApi" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <!-- HTTPS is mandatory for the source location; see README for the
+         office-addin-dev-certs setup. Served on 3001 so it can run alongside
+         the Word add-in (3000). -->
+    <SourceLocation DefaultValue="https://localhost:3001/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

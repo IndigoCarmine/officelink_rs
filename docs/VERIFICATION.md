@@ -22,7 +22,7 @@ soffice --accept="socket,host=localhost,port=2002;urp;" --norestore
 | A1 | デモ起動後、Word に貼り付け | 画像（320×160 のバー模様）が表示される | |
 | A2 | Alt+F9（フィールドコード表示） | `HYPERLINK "officelinkdemo://edit/demo1"` の中に `INCLUDEPICTURE "http://127.0.0.1:17817/o/demo1.png" \d \* MERGEFORMAT` がネストされている | |
 | A3 | デモ側で Enter（更新）→ Word で Ctrl+A → F9 | 画像のバー数/色が変わる | |
-| A4 | **http URL の INCLUDEPICTURE が警告なく解決されるか**（本方式の最重要項目。プロキシ設定の影響も確認） | セキュリティ警告なし・画像取得成功 | |
+| A4 | **http URL の INCLUDEPICTURE が警告なく解決されるか**（本方式の最重要項目。プロキシ設定の影響も確認） | セキュリティ警告なし・画像取得成功 | ⚠️ macOS (Word 16.110.2): デモの RTF（`HYPERLINK{ INCLUDEPICTURE http… \d MERGEFORMAT }` 入れ子）を貼ると「予期しないエラー」→ Word がハング（要 `pkill -9`）。`\pict` プレビューは出るが `\d` link-only の http field 解決で固まる。**要 macOS 向け対策**（埋め込み優先／`\d` 除外など）。アドイン検証は素の画像＋alt で回避 |
 | A5 | Ctrl+クリックでハイパーリンク実行（事前に `officelink-demo --register-scheme`） | デモが `edit request received: officelinkdemo://edit/demo1` を出力（Word が確認ダイアログを挟むのは許容） | |
 | A6 | 画像を選択 → 代替テキスト確認 | `OFFICELINK:demo1 officelink demo` が入っている（wzDescription → altText ラウンドトリップ） | |
 | A7 | F9 更新後に A6 を再確認 | alt テキストが維持されている（失われる場合はアドイン運用を HTML 貼り付け起点にする） | |
@@ -35,8 +35,8 @@ addin/word/README.md の手順でサイドロードした上で:
 
 | # | 手順 | 期待結果 | 結果 |
 |---|---|---|---|
-| B1 | タスクペインを開く | status が「connected」になる（**https ペイン → ws://127.0.0.1 が WebView2/WKWebView で通るかの確認を兼ねる**。ブロックされたら wss 対応を実装） | |
-| B2 | デモ側で Enter | 文書内の画像が F9 なしで即座に差し替わる。デモ側に「notified 1 Word add-in client(s)」 | |
+| B1 | タスクペインを開く | status が「connected」になる（**https ペイン → ws:// が WebView2/WKWebView で通るかの確認を兼ねる**。ブロックされたら wss 対応を実装） | ✅ macOS (Word 16.110.2) 実機確認。**平文 ws:// は WKWebView が mixed content でブロック**するため wss:// を実装（`NotifyServer::start_tls` + アドインの wss→ws フォールバック）。デモが dev 証明書で wss 配信、ペインが connected になり `server officelink (protocol v1)` を受信 |
+| B2 | デモ側で Enter | 文書内の画像が F9 なしで即座に差し替わる。デモ側に「notified N Word add-in client(s)」 | ✅ 画像が F9 なしで即差し替え、ペインに `replaced 1 picture(s)`。注: ペインが接続初期に複数ソケットを開くことがあり client 数が >1 になる（NotifyServer に ping/pong 死活監視が無いため。機能上は無害） |
 | B3 | 画像をリサイズしてから B2 | ユーザーが変えたサイズが維持される | |
 | B4 | 表の中に画像を貼って B2 | 差し替わるか確認（`body.inlinePictures` のカバレッジ確認。ダメなら既知の制限として README に追記） | |
 | B5 | デモ再起動 | タスクペインが自動再接続する | |
@@ -68,6 +68,16 @@ addin/word/README.md の手順でサイドロードした上で:
 | E1 | Windows: `officelink-demo --register-scheme` → ブラウザ等で `officelinkdemo://edit/x` を開く | デモが起動し edit request を出力 | |
 | E2 | Linux: 同上（`xdg-open officelinkdemo://edit/x`） | 同上 | |
 | E3 | macOS | `register_url_scheme` が UnsupportedPlatform を返すこと。アプリバンドルの Info.plist に `CFBundleURLTypes` を追加して同様の動作を確認 | |
+
+## F. PowerPoint アドイン（プッシュ更新）
+
+addin/powerpoint/README.md の手順でサイドロード（`~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/`、配信は 3001）した上で。Word と違い **画像で塗った図形**が対象（`ShapeFill.setImage`、PowerPointApi 1.8）。
+
+| # | 手順 | 期待結果 | 結果 |
+|---|---|---|---|
+| F1 | タスクペインを開く | status が「connected」。1.8 非対応なら「PowerPointApi 1.8 required」と表示 | ✅ macOS (PowerPoint 16.110.2) 実機。wss で connected、`server officelink (protocol v1)` 受信 |
+| F2 | スライドに四角形を挿入し代替テキストに `OFFICELINK:demo1` を設定 → デモ側で Enter | 図形の塗りが即座に画像へ差し替わる。ペインに `refilled 1 shape(s)` | ✅ 塗りがデモ画像へライブ差し替え、連続プッシュでも更新 |
+| F3 | 素で貼り付けた画像（Picture）で F2 | 差し替わらない（fill 非対応）想定 → 図形運用が本線であることを確認 | 未 |
 
 ## 検証結果の反映先
 

@@ -1,6 +1,6 @@
 # OfficeLink Word アドイン
 
-officelink アプリからの WebSocket プッシュ（`ws://127.0.0.1:17818`）を受け取り、alt テキストに `OFFICELINK:<id>` タグを持つインライン画像を `insertInlinePictureFromBase64` で差し替えるタスクペインアドインです。
+officelink アプリからの WebSocket プッシュ（`wss://localhost:17818`、フォールバックで `ws://127.0.0.1:17818`）を受け取り、alt テキストに `OFFICELINK:<id>` タグを持つインライン画像を `insertInlinePictureFromBase64` で差し替えるタスクペインアドインです。
 
 ## 開発セットアップ
 
@@ -33,4 +33,4 @@ npm run serve    # ビルドして https://localhost:3000 で配信
 
 - 本文中のインライン画像のみ対象（ヘッダー/フッター、浮動配置の画像は対象外）
 - INCLUDEPICTURE フィールドの結果画像を差し替えるとフィールド自体は失われます（プッシュ更新は継続。F9 フォールバックはその画像では使えなくなります）
-- タスクペイン（https）→ `ws://127.0.0.1` は WebView2 の「潜在的に信頼できるオリジン」ルールで許可される想定です。ブロックされる環境では `wss://` ＋ 開発証明書での配信に切り替えてください（要検証項目、docs/VERIFICATION.md 参照）
+- タスクペイン（https）からの接続は **`wss://localhost` を優先**し、失敗時に `ws://127.0.0.1` へフォールバックします。**macOS の Word（WKWebView）は https ペインからの平文 `ws://` を mixed content としてブロックする**ため wss が必須で、これは実機（Word 16.110.2）で確認済みです。`officelink-demo` は `~/.office-addin-dev-certs` の証明書があれば自動で wss（`NotifyServer::start_tls`）で配信します。Windows の WebView2 はループバックを潜在的に信頼できるオリジンとして扱うため `ws://127.0.0.1` フォールバックが通ります。証明書は taskpane 配信と同じ `office-addin-dev-certs` のものを使うので、ブラウザは既に信頼しています。

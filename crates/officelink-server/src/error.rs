@@ -30,4 +30,9 @@ pub enum ServerError {
 
     #[error("websocket error: {0}")]
     WebSocket(String),
+
+    /// The TLS certificate/key for the wss:// push channel could not be loaded
+    /// or was invalid.
+    #[error("tls error: {0}")]
+    Tls(String),
 }

@@ -4,7 +4,12 @@
  * Message shapes mirror crates/officelink-server/src/protocol.rs — keep the
  * two in sync. */
 
-const WS_URL = "ws://127.0.0.1:17818";
+// Connection candidates, tried in order until one opens. wss:// is required on
+// macOS (WKWebView blocks a plain ws:// from this https taskpane as mixed
+// content); ws://127.0.0.1 is the fallback for Windows WebView2, which treats
+// loopback as a potentially-trustworthy origin. The server listens with one
+// scheme at a time, so whichever the app is serving is the one that opens.
+const WS_URLS = ["wss://localhost:17818", "ws://127.0.0.1:17818"];
 const ALT_PREFIX = "OFFICELINK:";
 const RECONNECT_MAX_MS = 15000;
 
@@ -27,6 +32,10 @@ interface UpdatedMessage {
 type ServerMessage = HelloMessage | UpdatedMessage;
 
 let reconnectDelay = 500;
+// Which candidate in WS_URLS to try next. Once a connection opens we pin to
+// that one; until then we rotate so a blocked scheme doesn't trap us.
+let urlIndex = 0;
+let everConnected = false;
 
 Office.onReady((info) => {
   if (info.host !== Office.HostType.Word) {
@@ -37,11 +46,13 @@ Office.onReady((info) => {
 });
 
 function connect(): void {
+  const url = WS_URLS[urlIndex];
   setStatus("connecting…", false);
-  const socket = new WebSocket(WS_URL);
+  const socket = new WebSocket(url);
 
   socket.onopen = () => {
     reconnectDelay = 500;
+    everConnected = true;
     setStatus("connected", true);
   };
 
@@ -61,6 +72,11 @@ function connect(): void {
   };
 
   socket.onclose = () => {
+    // Before the first successful connect, alternate candidates so we settle
+    // on whichever scheme the app is actually serving.
+    if (!everConnected) {
+      urlIndex = (urlIndex + 1) % WS_URLS.length;
+    }
     setStatus("disconnected — retrying", false);
     setTimeout(connect, reconnectDelay);
     reconnectDelay = Math.min(reconnectDelay * 2, RECONNECT_MAX_MS);

@@ -17,6 +17,8 @@ mod ws_server;
 pub use protocol::{ServerMessage, PROTOCOL_VERSION};
 #[cfg(feature = "word-ws")]
 pub use ws_server::{NotifyHandle, NotifyServer, DEFAULT_WS_PORT};
+#[cfg(feature = "word-ws-tls")]
+pub use ws_server::TlsConfig;
 
 #[cfg(feature = "libreoffice")]
 mod lo_uno;
